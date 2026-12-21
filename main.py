@@ -62,6 +62,20 @@ CANDIDATES = [
         "'Relocation' is a nice euphemism, but noon lacks the 3 a.m. menace "
         "and the cat never quite appears in its own excuse.",
     ),
+    (
+        "4:17 a.m.: your bowl blocked my shelf patrol. I rerouted it 3 feet down.",
+        4,
+        "'Rerouted' is a crisp blame-shift and the shelf patrol gives the "
+        "cat a job, but admitting 'I rerouted' owns the push more than "
+        "watching gravity evict does.",
+    ),
+    (
+        "2:58 a.m.: lamp glowed on my desk. I nudged it twice toward darkness.",
+        4,
+        "Light versus darkness is a clean feline motive with a countable "
+        "nudge, yet 'toward darkness' states the goal instead of landing "
+        "a twist, and the cat confesses to nudging.",
+    ),
 ]
 
 OBJECTS = (
@@ -119,8 +133,18 @@ def score(line, contrast):
 def main():
     scored = []
     for line, contrast, reason in CANDIDATES:
-        assert "\n" not in line, "candidate must be a single line"
-        assert 1 <= len(line) <= MAX_CHARS, "candidate out of 1-280 range"
+        if "\n" in line or "\r" in line:
+            raise AssertionError(f"candidate must be a single line: {line!r}")
+        if not (1 <= len(line) <= MAX_CHARS):
+            raise AssertionError(
+                f"candidate length {len(line)} out of 1-{MAX_CHARS} range: {line!r}"
+            )
+        if not (0 <= contrast <= 5):
+            raise AssertionError(
+                f"contrast score {contrast} out of 0-5 range for: {line!r}"
+            )
+        if not reason.strip():
+            raise AssertionError(f"candidate missing contrast reason: {line!r}")
         points, specifics = score(line, contrast)
         scored.append((points, line, contrast, reason, specifics))
         print(f"{points:6.2f}  chars={len(line):3d}  specifics={len(specifics)}"
@@ -130,10 +154,29 @@ def main():
     scored.sort(key=lambda item: item[0], reverse=True)
     best_points, best, best_contrast, best_reason, best_specifics = scored[0]
 
-    assert 1 <= len(best) <= MAX_CHARS
-    assert "\n" not in best
-    assert best.strip(), "winner must not be only whitespace"
-    assert len(best_specifics) >= 3, "winner must carry at least 3 specifics"
+    print()
+    print("TOP 3:")
+    for rank, (pts, line, contrast, _reason, specifics) in enumerate(
+        scored[:3], start=1
+    ):
+        print(f"  #{rank} {pts:.2f} pts  chars={len(line)}  "
+              f"specifics={len(specifics)}  contrast={contrast}  {line}")
+
+    if not (1 <= len(best) <= MAX_CHARS):
+        raise AssertionError(
+            f"winner length {len(best)} out of gate range 1-{MAX_CHARS}: {best!r}"
+        )
+    if "\n" in best or "\r" in best:
+        raise AssertionError(f"winner must be a single line, got: {best!r}")
+    if not best.strip():
+        raise AssertionError("winner must not be only whitespace")
+    if len(best_specifics) < 3:
+        raise AssertionError(
+            f"winner must carry at least 3 specifics, found "
+            f"{len(best_specifics)} {best_specifics} in: {best!r}"
+        )
+    if best != best.strip():
+        raise AssertionError(f"winner has leading/trailing whitespace: {best!r}")
 
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:

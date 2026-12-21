@@ -10,7 +10,7 @@ and blaming everything except its own paw.
 
 ## Mechanism
 
-`main.py` drafts 8 candidate excuses and scores each one in-program:
+`main.py` drafts 10 candidate excuses and scores each one in-program:
 
 - **Specifics (regex-detected):** an exact time, a named object, a count or
   measurement, and a named place. Fewer than 3 specifics is a hard fail.
@@ -50,4 +50,6 @@ cat /output/entry.txt
 ```
 
 The run prints every candidate's score, character count, specifics, and
-contrast reason, then writes the winning line to `/output/entry.txt`.
+contrast reason, then the top 3, and writes the winning line to
+`/output/entry.txt` after validating it (single line, 1–280 characters, at
+least 3 specifics).
